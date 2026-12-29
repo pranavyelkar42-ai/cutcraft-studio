@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>CutCraft — Real Free AI Video Maker</title>
+  <style>
+    :root {
+      --bg: #0b0d13;
+      --surface: #131722;
+      --card: #181d2a;
+      --border: #262e40;
+      --text: #f3f6fc;
+      --muted: #9aa5b8;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --success: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: 48px;
+    }
+    button, input, select, textarea {
+      font: inherit;
+      color: inherit;
+    }
+    .container { max-width: 960px; margin: 0 auto; padding: 0 14px; }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(11, 13, 19, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 0;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .logo {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: linear-gradient(135deg, #3b82f6, #0ea5e9);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 14px; color: #fff; flex-shrink: 0;
+    }
+    .brand h1 { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: -0.02em; }
+    .brand p { margin: 0; font-size: 11px; color: var(--muted); }
+    .btn-ghost {
+      background: var(--surface); border: 1px solid var(--border);
+      padding: 7px 11px; border-radius: 10px; font-size: 12px; font-weight: 600;
+      cursor: pointer; white-space: nowrap;
+    }
+    .btn-ghost:hover { border-color: var(--accent); }
+
+    /* Stepper */
+    .steps {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      padding-bottom: 12px;
+    }
+    .step-btn {
+      background: var(--surface); border: 1px solid var(--border);
+      color: var(--muted); border-radius: 10px; padding: 9px 6px;
+      font-size: 12px; font-weight: 600; cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .step-btn.active {
+      background: var(--accent); border-color: var(--accent); color: #fff;
+    }
+    .step-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    /* Cards */
+    .panel { display: none; padding-top: 16px; }
+    .panel.active { display: block; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 16px; margin-bottom: 14px;
+    }
+    .card h2 { margin: 0 0 4px; font-size: 17px; }
+    .card h3 { margin: 0 0 6px; font-size: 14px; }
+    .sub { margin: 0 0 12px; font-size: 13px; color: var(--muted); }
+
+    /* Form Controls */
+    label.field { display: block; margin-bottom: 12px; }
+    label.field span { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
+    input[type="text"], input[type="password"], select, textarea {
+      width: 100%; background: var(--bg); border: 1px solid var(--border);
+      border-radius: 10px; padding: 11px 12px; font-size: 14px;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none; border-color: var(--accent);
+    }
+
+    .format-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+    .fmt-btn {
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px 8px; text-align: center; cursor: pointer;
+    }
+    .fmt-btn strong { display: block; font-size: 13px; }
+    .fmt-btn small { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .fmt-btn.active { border-color: var(--accent); background: rgba(59,130,246,0.12); }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: -4px; margin-bottom: 12px; }
+    .chip {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 999px; padding: 5px 11px; font-size: 12px;
+      color: var(--muted); cursor: pointer;
+    }
+    .chip:hover { color: var(--text); border-color: var(--accent); }
+
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 600px) { .row-2 { grid-template-columns: 1fr; } }
+
+    .voice-row { display: flex; gap: 8px; align-items: center; }
+    .btn-primary {
+      width: 100%; background: var(--accent); color: #fff; border: none;
+      border-radius: 12px; padding: 14px 18px; font-size: 15px; font-weight: 700;
+      cursor: pointer; transition: background 0.15s ease;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-primary:disabled { opacity: 0.55; cursor: wait; }
+    .btn-sm {
+      background: var(--card); border: 1px solid var(--border); color: var(--text);
+      padding: 7px 11px; border-radius: 9px; font-size: 12px; font-weight: 600;
+      cursor: pointer; white-space: nowrap;
+    }
+    .btn-sm:hover { border-color: var(--accent); }
+    .btn-sm.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-sm.danger { color: #fca5a5; }
+
+    /* Progress banner */
+    .status-box {
+      display: none; margin-top: 12px; padding: 12px 14px;
+      background: rgba(59,130,246,0.1); border: 1px solid rgba(59,130,246,0.35);
+      border-radius: 12px; font-size: 13px; color: #dbeafe;
+    }
+    .status-box.show { display: block; }
+    .status-box.error {
+      background: rgba(239,68,68,0.1); border-color: rgba(239,68,68,0.4); color: #fecaca;
+    }
+
+    /* Live Preview Monitor */
+    .stage-wrap {
+      display: flex; flex-direction: column; align-items: center; gap: 12px;
+    }
+    .monitor {
+      position: relative; width: 100%; max-width: 290px; aspect-ratio: 9/16;
+      background: #05070b; border-radius: 16px; overflow: hidden;
+      border: 1px solid var(--border); box-shadow: 0 18px 40px rgba(0,0,0,0.45);
+    }
+    .monitor.landscape { max-width: 560px; aspect-ratio: 16/9; }
+    .monitor-media {
+      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+      transition: filter 0.3s ease;
+    }
+    @keyframes kbZoomIn { from { transform: scale(1.0); } to { transform: scale(1.16); } }
+    @keyframes kbZoomOut { from { transform: scale(1.16); } to { transform: scale(1.0); } }
+    @keyframes kbPanRight { from { transform: scale(1.14) translateX(-4%); } to { transform: scale(1.14) translateX(4%); } }
+    @keyframes kbHold { from { transform: scale(1.02); } to { transform: scale(1.06); } }
+    .kb-zoom_in { animation: kbZoomIn var(--dur, 4s) ease-out forwards; }
+    .kb-zoom_out { animation: kbZoomOut var(--dur, 4s) ease-out forwards; }
+    .kb-pan_right { animation: kbPanRight var(--dur, 4s) ease-in-out forwards; }
+    .kb-hold { animation: kbHold var(--dur, 5s) ease-out forwards; }
+
+    .monitor-gradient {
+      position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(to top, rgba(0,0,0,0.72) 0%, transparent 45%, rgba(0,0,0,0.35) 100%);
+    }
+    .monitor-top {
+      position: absolute; top: 10px; left: 10px; right: 10px;
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 11px; font-weight: 700; pointer-events: none;
+    }
+    .badge {
+      background: rgba(0,0,0,0.62); backdrop-filter: blur(6px);
+      padding: 4px 8px; border-radius: 6px; color: #fff;
+    }
+    .badge.hook { background: rgba(245,158,11,0.9); color: #111; }
+    .badge.hold { background: rgba(59,130,246,0.9); color: #fff; }
+    .monitor-caption {
+      position: absolute; bottom: 18px; left: 14px; right: 14px;
+      text-align: center; pointer-events: none;
+    }
+    .monitor-caption span {
+      display: inline-block; background: rgba(0,0,0,0.65); color: #fff;
+      font-size: 14px; font-weight: 700; padding: 7px 11px; border-radius: 8px;
+      line-height: 1.35; text-shadow: 0 1px 4px rgba(0,0,0,0.8);
+    }
+
+    .transport {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; width: 100%;
+    }
+    .grade-strip {
+      display: flex; gap: 6px; overflow-x: auto; width: 100%;
+      padding: 4px 0 2px; justify-content: center; flex-wrap: wrap;
+    }
+    .grade-pill {
+      font-size: 12px; padding: 6px 11px; border-radius: 999px;
+      background: var(--card); border: 1px solid var(--border); cursor: pointer;
+    }
+    .grade-pill.active { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+
+    /* Music Bar */
+    .music-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px;
+    }
+    .music-info strong { display: block; font-size: 13px; }
+    .music-info small { color: var(--muted); font-size: 12px; }
+    .music-list { display: none; margin-top: 12px; gap: 8px; flex-direction: column; }
+    .music-list.open { display: flex; }
+    .music-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 9px 11px; background: var(--bg); border: 1px solid var(--border);
+      border-radius: 10px; font-size: 12px;
+    }
+    .music-item.active { border-color: var(--accent); }
+
+    /* Scene Cards */
+    .scenes-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    @media (min-width: 720px) { .scenes-grid { grid-template-columns: 1fr 1fr; } }
+    .scene-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 11px; display: flex; gap: 11px;
+      align-items: flex-start;
+    }
+    .scene-card.playing { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+    .scene-thumb {
+      width: 78px; height: 104px; border-radius: 9px; object-fit: cover;
+      background: #0a0d14; flex-shrink: 0; border: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .scene-body { flex: 1; min-width: 0; }
+    .scene-meta {
+      display: flex; flex-wrap: wrap; gap: 5px; align-items: center;
+      font-size: 11px; color: var(--muted); margin-bottom: 6px;
+    }
+    .scene-text {
+      width: 100%; background: var(--bg); border: 1px solid var(--border);
+      border-radius: 8px; padding: 7px 9px; font-size: 13px; resize: vertical;
+      min-height: 52px; margin-bottom: 7px;
+    }
+    .scene-actions { display: flex; flex-wrap: wrap; gap: 5px; }
+
+    /* Export Screen */
+    .export-summary {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 14px;
+    }
+    @media (min-width: 600px) { .export-summary { grid-template-columns: repeat(4, 1fr); } }
+    .stat-tile {
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px 12px;
+    }
+    .stat-tile small { display: block; font-size: 11px; color: var(--muted); }
+    .stat-tile strong { font-size: 15px; }
+    #renderedVideo {
+      width: 100%; max-height: 460px; background: #000;
+      border-radius: 12px; border: 1px solid var(--border); margin-top: 12px;
+    }
+    .dl-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .dl-link {
+      display: inline-block; text-decoration: none; text-align: center;
+      padding: 11px 16px; border-radius: 10px; font-size: 13px; font-weight: 700;
+      background: var(--success); color: #052e16;
+    }
+    .dl-link.secondary { background: var(--card); color: var(--text); border: 1px solid var(--border); }
+
+    /* Modal */
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0; z-index: 60;
+      background: rgba(0,0,0,0.75); backdrop-filter: blur(4px);
+      padding: 16px; overflow-y: auto; align-items: flex-start; justify-content: center;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 620px; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 16px; padding: 16px;
+      margin-top: 24px;
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .modal-head h3 { margin: 0; font-size: 16px; }
+    .gallery-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 12px;
+      max-height: 380px; overflow-y: auto;
+    }
+    @media (min-width: 500px) { .gallery-grid { grid-template-columns: repeat(3, 1fr); } }
+    .gal-item {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
+      overflow: hidden; cursor: pointer; text-align: left; padding: 0;
+    }
+    .gal-item:hover { border-color: var(--accent); }
+    .gal-item img, .gal-item video { width: 100%; height: 110px; object-fit: cover; display: block; background: #000; }
+    .gal-item div { padding: 6px 8px; font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%) translateY(70px);
+      background: #1e293b; color: #fff; border: 1px solid #334155;
+      padding: 9px 16px; border-radius: 999px; font-size: 13px; font-weight: 600;
+      opacity: 0; transition: all 0.22s ease; z-index: 80; pointer-events: none;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="container">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="logo">CC</div>
+        <div>
+          <h1>CutCraft Studio</h1>
+          <p>Real Voiceover · Real Music · Real Footage · MP4 Export</p>
+        </div>
+      </div>
+      <div style="display:flex; gap:6px; align-items:center;">
+        <button id="openAndroidBtn" class="btn-ghost">📱 Android</button>
+        <button id="openKeysBtn" class="btn-ghost">⚙ Free Keys</button>
+      </div>
+    </div>
+    <nav class="steps" aria-label="Steps">
+      <button class="step-btn active" data-step="1">1. Create</button>
+      <button class="step-btn" data-step="2" id="step2Btn" disabled>2. Preview &amp; Edit</button>
+      <button class="step-btn" data-step="3" id="step3Btn" disabled>3. Export MP4</button>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- ============ STEP 1: CREATE ============ -->
+  <section id="panel-1" class="panel active">
+    <div class="card">
+      <h2>Make a Real Video in 1 Tap</h2>
+      <p class="sub">No API key needed. CutCraft writes your script, records a natural English voiceover, grabs real stock footage, adds real royalty-free music, and exports an actual MP4.</p>
+
+      <div class="format-grid">
+        <button class="fmt-btn active" data-format="reel">
+          <strong>Reel / Short</strong>
+          <small>9:16 vertical</small>
+        </button>
+        <button class="fmt-btn" data-format="youtube">
+          <strong>YouTube Video</strong>
+          <small>16:9 wide</small>
+        </button>
+        <button class="fmt-btn" data-format="doc">
+          <strong>Documentary</strong>
+          <small>16:9 cinematic</small>
+        </button>
+      </div>
+
+      <label class="field">
+        <span>What is your video about?</span>
+        <input id="topicInput" type="text" value="Colosseum ancient Rome" placeholder="e.g., Colosseum ancient Rome, ocean waves, Taj Mahal history" />
+      </label>
+
+      <div class="chips">
+        <button class="chip" data-topic="Colosseum ancient Rome">🏛 Ancient Rome</button>
+        <button class="chip" data-topic="Deep ocean whales mystery">🐋 Deep Ocean</button>
+        <button class="chip" data-topic="Apollo 11 moon landing">🚀 Moon Landing</button>
+        <button class="chip" data-topic="Taj Mahal architecture">🕌 Taj Mahal</button>
+      </div>
+
+      <div class="row-2">
+        <label class="field">
+          <span>Natural English Voiceover</span>
+          <div class="voice-row">
+            <select id="voiceSelect"></select>
+            <button id="sampleVoiceBtn" class="btn-sm" type="button">▶ Hear</button>
+          </div>
+        </label>
+        <label class="field">
+          <span>Background Music Vibe</span>
+          <select id="moodSelect">
+            <option value="documentary">Documentary Tension</option>
+            <option value="emotional">Emotional Piano</option>
+            <option value="mystery">Dark Mystery</option>
+            <option value="epic">Epic Cinematic</option>
+            <option value="modern">Clean Modern / Chill</option>
+          </select>
+        </label>
+      </div>
+
+      <label class="field">
+        <span>Optional: Paste your own script (leave blank to auto-write)</span>
+        <textarea id="customScript" rows="3" placeholder="One sentence per scene... (optional)"></textarea>
+      </label>
+
+      <button id="buildBtn" class="btn-primary">✨ Build My Real Video</button>
+      <div id="buildStatus" class="status-box"></div>
+    </div>
+  </section>
+
+  <!-- ============ STEP 2: PREVIEW & EDIT ============ -->
+  <section id="panel-2" class="panel">
+    <div class="card">
+      <div class="stage-wrap">
+        <div id="monitor" class="monitor">
+          <img id="monitorImg" class="monitor-media" alt="Scene preview" />
+          <video id="monitorVid" class="monitor-media" playsinline muted loop style="display:none;"></video>
+          <div class="monitor-gradient"></div>
+          <div class="monitor-top">
+            <span id="monBadge" class="badge">Scene 1</span>
+            <span id="monPace" class="badge hook">HOOK</span>
+          </div>
+          <div class="monitor-caption">
+            <span id="monCaption">Tap Play to watch your video!</span>
+          </div>
+        </div>
+
+        <div class="transport">
+          <button id="prevBtn" class="btn-sm">◀ Prev</button>
+          <button id="playAllBtn" class="btn-sm primary">▶ Play Full Video</button>
+          <button id="nextBtn" class="btn-sm">Next ▶</button>
+          <button id="goExportBtn" class="btn-sm" style="border-color: var(--success); color: #86efac;">Export MP4 →</button>
+        </div>
+
+        <div id="gradeStrip" class="grade-strip"></div>
+      </div>
+    </div>
+
+    <!-- REAL MUSIC PLAYER -->
+    <div class="card">
+      <div class="music-bar">
+        <div class="music-info">
+          <strong id="musicTitle">No track selected</strong>
+          <small id="musicMeta">Real royalty-free MP3 (incompetech.com)</small>
+        </div>
+        <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+          <button id="toggleMusicPreviewBtn" class="btn-sm">▶ Preview Track</button>
+          <label style="font-size:11px; color:var(--muted); display:flex; align-items:center; gap:5px;">
+            Vol <input id="musicVol" type="range" min="0" max="0.5" step="0.02" value="0.20" style="width:74px;" />
+          </label>
+          <button id="toggleMusicListBtn" class="btn-sm">Change Track</button>
+          <button id="copyCreditBtn" class="btn-sm">Copy Credit</button>
+        </div>
+      </div>
+      <div id="musicList" class="music-list"></div>
+    </div>
+
+    <!-- SCENES -->
+    <div class="card">
+      <h3>Your Scenes (Tap any photo to swap, edit line, or generate AI image)</h3>
+      <p class="sub">Real voiceovers + real stock visuals are already loaded below. Change anything you want before exporting.</p>
+      <div id="scenesGrid" class="scenes-grid"></div>
+    </div>
+  </section>
+
+  <!-- ============ STEP 3: EXPORT MP4 ============ -->
+  <section id="panel-3" class="panel">
+    <div class="card">
+      <h2>Export Real MP4 Video</h2>
+      <p class="sub">Renders an actual playable H.264/AAC MP4 with Ken Burns motion, color grading, synced captions, your neural English voiceover, and ducked background music.</p>
+
+      <div id="exportSummary" class="export-summary"></div>
+
+      <button id="renderMp4Btn" class="btn-primary">🎬 Render Real MP4 Video</button>
+      <div id="renderStatus" class="status-box"></div>
+
+      <div id="renderResult" style="display:none;">
+        <video id="renderedVideo" controls playsinline></video>
+        <div class="dl-row">
+          <a id="dlMp4Link" class="dl-link" href="#" download>⬇ Download MP4</a>
+          <a id="dlSrtLink" class="dl-link secondary" href="#" download>💬 Download Captions (.srt)</a>
+          <button id="copyCreditExportBtn" class="btn-sm">Copy Music Credit</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- SWAP VISUAL / STOCK SEARCH MODAL -->
+<div id="swapModal" class="modal-backdrop">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>Choose Real Footage or Photo</h3>
+      <button id="closeSwapBtn" class="btn-sm">✕ Close</button>
+    </div>
+    <div style="display:flex; gap:8px;">
+      <input id="stockSearchInput" type="text" placeholder="Search real photos & videos (e.g., ocean waves, rome sunset)" />
+      <button id="runStockSearchBtn" class="btn-sm primary">Search</button>
+    </div>
+    <div id="stockModalStatus" class="sub" style="margin-top:8px; margin-bottom:0;"></div>
+    <div id="stockGallery" class="gallery-grid"></div>
+  </div>
+</div>
+
+<!-- OPTIONAL FREE KEYS MODAL -->
+<div id="keysModal" class="modal-backdrop">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>Optional Free API Keys</h3>
+      <button id="closeKeysBtn" class="btn-sm">✕ Close</button>
+    </div>
+    <p class="sub">The app already works for <strong>$0 with NO keys</strong>. Add these only if you want even sharper 4K stock clips or unlimited Gemini custom scripts.</p>
+    <label class="field">
+      <span>Pexels API Key (optional — free 4K vertical &amp; HD stock videos)</span>
+      <input id="pexelsKeyInput" type="password" placeholder="Paste free key from pexels.com/api" />
+    </label>
+    <label class="field">
+      <span>Google Gemini API Key (optional — free custom scripts via AI Studio)</span>
+      <input id="geminiKeyInput" type="password" placeholder="Paste free key from aistudio.google.com" />
+    </label>
+    <button id="saveKeysBtn" class="btn-primary">Save Keys Locally</button>
+  </div>
+</div>
+
+<!-- RUN ON ANDROID MODAL -->
+<div id="androidModal" class="modal-backdrop">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>Run on Your Android Phone ($0)</h3>
+      <button id="closeAndroidBtn" class="btn-sm">✕ Close</button>
+    </div>
+    <p class="sub">No laptop, no paid server, no Play Store fee. Runs real Python + neural voiceovers + ffmpeg right on Android:</p>
+    <div style="background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:12px; font-size:13px; line-height:1.6;">
+      <div><strong>1.</strong> Install <strong>Termux</strong> from <strong>F-Droid</strong> (free).</div>
+      <div><strong>2.</strong> Put the <code>cutcraft-app</code> folder on your phone and run:</div>
+      <pre style="margin:8px 0; padding:10px; background:var(--surface); border:1px solid var(--border); border-radius:8px; overflow-x:auto; font-size:12px;">cd ~/cutcraft-app
+bash run_android_termux.sh</pre>
+      <div><strong>3.</strong> Open Chrome on your phone at <code>http://127.0.0.1:5055</code> and tap <strong>⋮ → Add to Home screen</strong>!</div>
+    </div>
+  </div>
+</div>
+
+<!-- Hidden Real Audio Elements -->
+<audio id="voAudio" preload="auto"></audio>
+<audio id="bgMusicAudio" preload="auto" loop></audio>
+<audio id="sampleAudio" preload="auto"></audio>
+
+<div id="toast" class="toast"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const state = {
+    format: 'reel',
+    voices: [],
+    grades: {},
+    project: null,
+    activeIdx: 0,
+    isPlaying: false,
+    swapSceneIdx: -1,
+    musicPreviewOn: false,
+    musicVolume: 0.20,
+    pexelsKey: localStorage.getItem('cc_pexels_key') || '',
+    geminiKey: localStorage.getItem('cc_gemini_key') || '',
+  };
+
+  const $ = (id) => document.getElementById(id);
+
+  function toast(msg) {
+    const t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  function showStep(n) {
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.step-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.step) === n));
+    $(`panel-${n}`).classList.add('active');
+    if (n === 3) renderExportSummary();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function setStatus(id, msg, isErr = false) {
+    const el = $(id);
+    if (!msg) { el.className = 'status-box'; el.textContent = ''; return; }
+    el.className = 'status-box show' + (isErr ? ' error' : '');
+    el.textContent = msg;
+  }
+
+  async function loadConfig() {
+    const res = await fetch('/api/config');
+    const data = await res.json();
+    state.voices = data.voices || [];
+    state.grades = data.grades || {};
+
+    $('voiceSelect').innerHTML = state.voices.map(v =>
+      `<option value="${v.id}">${v.name} — ${v.desc}</option>`
+    ).join('');
+  }
+
+  function stopFullPlayback() {
+    state.isPlaying = false;
+    $('playAllBtn').textContent = '▶ Play Full Video';
+    const vo = $('voAudio');
+    vo.pause();
+    vo.onended = null;
+    $('bgMusicAudio').pause();
+    $('monitorVid').pause();
+    document.querySelectorAll('.scene-card').forEach(c => c.classList.remove('playing'));
+  }
+
+  function applyGradeFilter() {
+    const g = state.grades[state.project?.gradeId] || { css: 'none' };
+    $('monitorImg').style.filter = g.css;
+    $('monitorVid').style.filter = g.css;
+    document.querySelectorAll('.grade-pill').forEach(p => {
+      p.classList.toggle('active', p.dataset.grade === state.project?.gradeId);
+    });
+  }
+
+  function showSceneOnMonitor(idx, autoPlayAudio = false) {
+    if (!state.project || !state.project.scenes.length) return;
+    idx = Math.max(0, Math.min(state.project.scenes.length - 1, idx));
+    state.activeIdx = idx;
+    const sc = state.project.scenes[idx];
+
+    const mon = $('monitor');
+    mon.classList.toggle('landscape', state.project.format !== 'reel');
+
+    const img = $('monitorImg');
+    const vid = $('monitorVid');
+    if (sc.visualType === 'video' && sc.visualUrl) {
+      img.style.display = 'none';
+      vid.style.display = 'block';
+      if (vid.dataset.src !== sc.visualUrl) {
+        vid.src = sc.visualUrl;
+        vid.dataset.src = sc.visualUrl;
+      }
+      vid.play().catch(() => {});
+    } else {
+      vid.pause();
+      vid.style.display = 'none';
+      img.style.display = 'block';
+      img.className = 'monitor-media';
+      if (sc.visualUrl) {
+        img.src = sc.visualUrl;
+      }
+      img.style.setProperty('--dur', `${sc.duration}s`);
+      void img.offsetWidth;
+      img.classList.add(`kb-${sc.motion || 'zoom_in'}`);
+    }
+
+    $('monBadge').textContent = `Scene ${idx + 1} / ${state.project.scenes.length} · ${sc.duration.toFixed(1)}s`;
+    $('monPace').textContent = sc.paceTag;
+    $('monPace').className = 'badge ' + (sc.paceTag === 'HOOK' ? 'hook' : (sc.paceTag === 'HOLD' ? 'hold' : ''));
+    $('monCaption').textContent = sc.text;
+    applyGradeFilter();
+
+    document.querySelectorAll('.scene-card').forEach((c, i) => c.classList.toggle('playing', i === idx));
+
+    if (autoPlayAudio && sc.audioUrl) {
+      const vo = $('voAudio');
+      vo.src = sc.audioUrl;
+      vo.volume = 1.0;
+      const bg = $('bgMusicAudio');
+      // Auto-duck music softer during voiceover!
+      bg.volume = Math.max(0.05, state.musicVolume * 0.72);
+      vo.play().catch(() => {});
+      vo.onended = () => {
+        // Swell slightly during pause!
+        bg.volume = Math.min(0.6, state.musicVolume * 1.25);
+        if (!state.isPlaying) return;
+        setTimeout(() => {
+          if (!state.isPlaying) return;
+          if (state.activeIdx + 1 < state.project.scenes.length) {
+            showSceneOnMonitor(state.activeIdx + 1, true);
+          } else {
+            stopFullPlayback();
+            toast('Finished preview!');
+          }
+        }, 320);
+      };
+    }
+  }
+
+  function renderGradesStrip() {
+    $('gradeStrip').innerHTML = Object.entries(state.grades).map(([id, g]) =>
+      `<button class="grade-pill ${state.project?.gradeId === id ? 'active' : ''}" data-grade="${id}">${g.name}</button>`
+    ).join('');
+    document.querySelectorAll('.grade-pill').forEach(btn => {
+      btn.onclick = () => {
+        state.project.gradeId = btn.dataset.grade;
+        applyGradeFilter();
+        toast(`Applied ${state.grades[btn.dataset.grade].name}`);
+      };
+    });
+  }
+
+  function renderMusicBar() {
+    const m = state.project?.music;
+    if (m) {
+      $('musicTitle').textContent = `🎵 ${m.title}`;
+      $('musicMeta').textContent = `${m.feel} · ${m.bpm} BPM · ${m.length} (free w/ credit)`;
+      if ($('bgMusicAudio').dataset.fn !== m.filename) {
+        $('bgMusicAudio').src = m.streamUrl;
+        $('bgMusicAudio').dataset.fn = m.filename;
+      }
+    } else {
+      $('musicTitle').textContent = 'No music track loaded';
+      $('musicMeta').textContent = 'Tap Change Track to search';
+    }
+
+    const list = state.project?.musicOptions || [];
+    $('musicList').innerHTML = list.map(t => `
+      <div class="music-item ${m && t.filename === m.filename ? 'active' : ''}">
+        <div style="min-width:0;">
+          <strong style="display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${t.title}</strong>
+          <small style="color:var(--muted);">${t.feel} · ${t.bpm} BPM · ${t.length}</small>
+        </div>
+        <button class="btn-sm ${m && t.filename === m.filename ? 'primary' : ''}" data-pick-music="${t.id}">
+          ${m && t.filename === m.filename ? 'Selected' : 'Use'}
+        </button>
+      </div>
+    `).join('');
+
+    $('musicList').querySelectorAll('[data-pick-music]').forEach(btn => {
+      btn.onclick = () => {
+        const picked = list.find(x => x.id === btn.dataset.pickMusic);
+        if (!picked) return;
+        state.project.music = picked;
+        $('bgMusicAudio').src = picked.streamUrl;
+        $('bgMusicAudio').dataset.fn = picked.filename;
+        $('bgMusicAudio').volume = state.musicVolume;
+        $('bgMusicAudio').play().catch(() => {});
+        state.musicPreviewOn = true;
+        $('toggleMusicPreviewBtn').textContent = '⏸ Pause Track';
+        renderMusicBar();
+        toast(`Music: ${picked.title}`);
+      };
+    });
+  }
+
+  function renderScenes() {
+    const grid = $('scenesGrid');
+    grid.innerHTML = state.project.scenes.map((sc, i) => `
+      <div class="scene-card ${i === state.activeIdx ? 'playing' : ''}">
+        ${sc.visualType === 'video'
+          ? `<video class="scene-thumb" src="${sc.visualUrl}" muted playsinline data-jump="${i}"></video>`
+          : `<img class="scene-thumb" src="${sc.visualUrl}" alt="Scene ${i+1}" data-jump="${i}" />`
+        }
+        <div class="scene-body">
+          <div class="scene-meta">
+            <strong>#${i+1}</strong>
+            <span>${sc.duration.toFixed(1)}s</span>
+            <span>· ${sc.paceTag}</span>
+            <span>· ${sc.visualSource}</span>
+          </div>
+          <textarea class="scene-text" data-text-idx="${i}">${sc.text}</textarea>
+          <div class="scene-actions">
+            <button class="btn-sm" data-play-vo="${i}">▶ Voice</button>
+            <button class="btn-sm" data-regen-vo="${i}">↻ Update Voice</button>
+            <button class="btn-sm" data-swap="${i}">🖼 Swap Visual</button>
+            <button class="btn-sm" data-ai-img="${i}">✨ AI Image</button>
+            <select class="btn-sm" data-motion="${i}">
+              <option value="zoom_in" ${sc.motion==='zoom_in'?'selected':''}>Zoom In</option>
+              <option value="zoom_out" ${sc.motion==='zoom_out'?'selected':''}>Zoom Out</option>
+              <option value="pan_right" ${sc.motion==='pan_right'?'selected':''}>Pan Right</option>
+              <option value="hold" ${sc.motion==='hold'?'selected':''}>Slow Hold</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    `).join('');
+
+    grid.querySelectorAll('[data-jump]').forEach(el => el.onclick = () => {
+      stopFullPlayback();
+      showSceneOnMonitor(Number(el.dataset.jump), false);
+    });
+
+    grid.querySelectorAll('[data-play-vo]').forEach(btn => btn.onclick = () => {
+      stopFullPlayback();
+      const i = Number(btn.dataset.playVo);
+      showSceneOnMonitor(i, false);
+      const sc = state.project.scenes[i];
+      if (!sc.audioUrl) return toast('No voiceover audio yet');
+      $('voAudio').src = sc.audioUrl;
+      $('voAudio').play().catch(() => toast('Tap again to play audio'));
+    });
+
+    grid.querySelectorAll('[data-regen-vo]').forEach(btn => btn.onclick = async () => {
+      const i = Number(btn.dataset.regenVo);
+      const text = grid.querySelector(`[data-text-idx="${i}"]`).value.trim();
+      if (!text) return;
+      btn.disabled = true; btn.textContent = 'Updating...';
+      try {
+        const res = await fetch('/api/tts', {
+          method: 'POST', headers: {'Content-Type':'application/json'},
+          body: JSON.stringify({ text, voice: state.project.voice })
+        });
+        const data = await res.json();
+        if (data.error) throw new Error(data.error);
+        const sc = state.project.scenes[i];
+        sc.text = text;
+        sc.audioUrl = data.audioUrl;
+        sc.audioFile = data.file;
+        sc.duration = Math.max(2.0, data.duration + 0.35);
+        renderScenes();
+        showSceneOnMonitor(i, false);
+        toast('Voiceover updated!');
+      } catch (e) {
+        toast(e.message || 'Voice update failed');
+      } finally {
+        btn.disabled = false; btn.textContent = '↻ Update Voice';
+      }
+    });
+
+    grid.querySelectorAll('[data-text-idx]').forEach(ta => ta.onchange = () => {
+      state.project.scenes[Number(ta.dataset.textIdx)].text = ta.value.trim();
+    });
+
+    grid.querySelectorAll('[data-motion]').forEach(sel => sel.onchange = () => {
+      const i = Number(sel.dataset.motion);
+      state.project.scenes[i].motion = sel.value;
+      if (i === state.activeIdx) showSceneOnMonitor(i, false);
+    });
+
+    grid.querySelectorAll('[data-swap]').forEach(btn => btn.onclick = () => {
+      const i = Number(btn.dataset.swap);
+      openSwapModal(i);
+    });
+
+    grid.querySelectorAll('[data-ai-img]').forEach(btn => btn.onclick = () => {
+      generateAiImageForScene(Number(btn.dataset.aiImg), btn);
+    });
+  }
+
+  async function openSwapModal(sceneIdx) {
+    state.swapSceneIdx = sceneIdx;
+    const sc = state.project.scenes[sceneIdx];
+    $('stockSearchInput').value = sc.searchQuery || state.project.topic;
+    $('swapModal').classList.add('open');
+    runStockSearch();
+  }
+
+  async function runStockSearch() {
+    const q = $('stockSearchInput').value.trim();
+    if (!q) return;
+    $('stockModalStatus').textContent = 'Searching real free stock photos & videos...';
+    $('stockGallery').innerHTML = '';
+    try {
+      const url = `/api/stock/search?q=${encodeURIComponent(q)}&format=${state.project.format}&pexelsKey=${encodeURIComponent(state.pexelsKey)}`;
+      const res = await fetch(url);
+      const data = await res.json();
+      const items = data.items || [];
+      if (!items.length) {
+        $('stockModalStatus').textContent = 'No matches — try a simpler 2-word search like "ocean waves" or "city night".';
+        return;
+      }
+      $('stockModalStatus').textContent = `Found ${items.length} real free clips & photos. Tap any one to use it!`;
+      $('stockGallery').innerHTML = items.map((it, idx) => `
+        <button class="gal-item" data-gal-idx="${idx}">
+          ${it.type === 'video'
+            ? (it.thumbLocal ? `<img src="${it.thumbLocal}" alt="${it.title}" />` : `<video src="${it.localUrl}" muted playsinline></video>`)
+            : `<img src="${it.thumbLocal}" alt="${it.title}" loading="lazy" />`
+          }
+          <div>${it.type === 'video' ? '🎬 ' : '📷 '}${it.source} · ${it.title}</div>
+        </button>
+      `).join('');
+
+      $('stockGallery').querySelectorAll('[data-gal-idx]').forEach(b => {
+        b.onclick = () => {
+          const picked = items[Number(b.dataset.galIdx)];
+          const sc = state.project.scenes[state.swapSceneIdx];
+          sc.visualUrl = picked.localUrl;
+          sc.rawSourceUrl = picked.url;
+          sc.visualType = picked.type;
+          sc.visualSource = picked.source;
+          sc.visualTitle = picked.title;
+          $('swapModal').classList.remove('open');
+          renderScenes();
+          showSceneOnMonitor(state.swapSceneIdx, false);
+          toast(`Swapped Scene ${state.swapSceneIdx + 1}!`);
+        };
+      });
+    } catch (e) {
+      $('stockModalStatus').textContent = 'Search error: ' + e.message;
+    }
+  }
+
+  async function generateAiImageForScene(sceneIdx, btn) {
+    const sc = state.project.scenes[sceneIdx];
+    const orig = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = 'Starting AI...';
+    try {
+      const res = await fetch('/api/ai-image/start', {
+        method: 'POST', headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ prompt: `${state.project.topic}, ${sc.text}`, format: state.project.format })
+      });
+      const data = await res.json();
+      if (data.error) throw new Error(data.error);
+      toast(`Queued on free GPU (${data.model})`);
+
+      let tries = 0;
+      const poll = setInterval(async () => {
+        tries++;
+        try {
+          const chk = await fetch(`/api/ai-image/status/${data.jobId}`).then(r => r.json());
+          if (chk.done && chk.url) {
+            clearInterval(poll);
+            sc.visualUrl = chk.url;
+            sc.rawSourceUrl = chk.url;
+            sc.visualType = 'image';
+            sc.visualSource = chk.source;
+            btn.disabled = false; btn.textContent = orig;
+            renderScenes();
+            showSceneOnMonitor(sceneIdx, false);
+            toast(`AI image ready for Scene ${sceneIdx + 1}!`);
+          } else if (chk.error) {
+            clearInterval(poll);
+            btn.disabled = false; btn.textContent = orig;
+            toast(chk.error);
+          } else {
+            const mins = Math.round((chk.waitTime || 0) / 60);
+            btn.textContent = mins > 2 ? `Queue ~${mins}m` : `AI (${chk.waitTime || 10}s)`;
+            if (tries >= 20) {
+              clearInterval(poll);
+              btn.disabled = false; btn.textContent = orig;
+              toast('Free AI GPU queue is busy right now — try Swap Visual for instant photos.');
+            }
+          }
+        } catch (err) {
+          clearInterval(poll);
+          btn.disabled = false; btn.textContent = orig;
+        }
+      }, 4000);
+    } catch (e) {
+      btn.disabled = false; btn.textContent = orig;
+      toast(e.message || 'AI image failed');
+    }
+  }
+
+  function renderExportSummary() {
+    if (!state.project) return;
+    const total = state.project.scenes.reduce((a, b) => a + b.duration, 0);
+    const vName = (state.voices.find(v => v.id === state.project.voice) || {}).name || 'Neural';
+    $('exportSummary').innerHTML = `
+      <div class="stat-tile"><small>Scenes</small><strong>${state.project.scenes.length} clips</strong></div>
+      <div class="stat-tile"><small>Length</small><strong>${total.toFixed(1)}s</strong></div>
+      <div class="stat-tile"><small>Voiceover</small><strong>${vName}</strong></div>
+      <div class="stat-tile"><small>Music</small><strong>${state.project.music?.title || 'None'}</strong></div>
+    `;
+  }
+
+  function copyCredit() {
+    const credit = state.project?.music?.credit;
+    if (!credit) return toast('No music selected');
+    navigator.clipboard?.writeText(credit).then(() => toast('Music credit copied!')).catch(() => toast(credit));
+  }
+
+  // ---------------- EVENT WIRING ----------------
+  document.querySelectorAll('.step-btn').forEach(b => b.onclick = () => showStep(Number(b.dataset.step)));
+  document.querySelectorAll('.fmt-btn').forEach(b => b.onclick = () => {
+    state.format = b.dataset.format;
+    document.querySelectorAll('.fmt-btn').forEach(x => x.classList.toggle('active', x === b));
+  });
+  document.querySelectorAll('.chip').forEach(c => c.onclick = () => {
+    $('topicInput').value = c.dataset.topic;
+  });
+
+  $('sampleVoiceBtn').onclick = async () => {
+    const voice = $('voiceSelect').value;
+    const btn = $('sampleVoiceBtn');
+    btn.disabled = true; btn.textContent = '...';
+    try {
+      const res = await fetch('/api/tts', {
+        method: 'POST', headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ voice, text: 'Everyone thinks they know the full story. Look closer, and everything changes.' })
+      });
+      const data = await res.json();
+      if (data.error) throw new Error(data.error);
+      const a = $('sampleAudio');
+      a.src = data.audioUrl;
+      a.play().catch(() => {});
+    } catch (e) {
+      toast('Could not play voice sample');
+    } finally {
+      btn.disabled = false; btn.textContent = '▶ Hear';
+    }
+  };
+
+  $('buildBtn').onclick = async () => {
+    const topic = $('topicInput').value.trim();
+    if (!topic) return toast('Enter a topic first!');
+    const btn = $('buildBtn');
+    btn.disabled = true;
+    setStatus('buildStatus', '⏳ Building your real video: writing script, recording neural English voiceovers, grabbing real stock footage & matching royalty-free music...');
+    try {
+      const res = await fetch('/api/build', {
+        method: 'POST', headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({
+          topic,
+          format: state.format,
+          mood: $('moodSelect').value,
+          voice: $('voiceSelect').value,
+          script: $('customScript').value.trim(),
+          geminiKey: state.geminiKey,
+          pexelsKey: state.pexelsKey,
+        })
+      });
+      const data = await res.json();
+      if (data.error) throw new Error(data.error);
+      state.project = data;
+      $('step2Btn').disabled = false;
+      $('step3Btn').disabled = false;
+      setStatus('buildStatus', '');
+      renderGradesStrip();
+      renderMusicBar();
+      renderScenes();
+      showSceneOnMonitor(0, false);
+      showStep(2);
+      toast(`Built ${data.scenes.length} real scenes!`);
+    } catch (e) {
+      setStatus('buildStatus', '❌ ' + (e.message || 'Build failed'), true);
+    } finally {
+      btn.disabled = false;
+    }
+  };
+
+  $('playAllBtn').onclick = () => {
+    if (!state.project) return;
+    if (state.isPlaying) { stopFullPlayback(); return; }
+    state.isPlaying = true;
+    $('playAllBtn').textContent = '■ Stop';
+    const bg = $('bgMusicAudio');
+    bg.volume = state.musicVolume;
+    bg.currentTime = 0;
+    bg.play().catch(() => {});
+    showSceneOnMonitor(state.activeIdx >= state.project.scenes.length - 1 ? 0 : state.activeIdx, true);
+  };
+  $('prevBtn').onclick = () => { stopFullPlayback(); showSceneOnMonitor(state.activeIdx - 1, false); };
+  $('nextBtn').onclick = () => { stopFullPlayback(); showSceneOnMonitor(state.activeIdx + 1, false); };
+  $('goExportBtn').onclick = () => { stopFullPlayback(); showStep(3); };
+
+  $('toggleMusicPreviewBtn').onclick = () => {
+    const bg = $('bgMusicAudio');
+    if (state.musicPreviewOn) {
+      bg.pause(); state.musicPreviewOn = false;
+      $('toggleMusicPreviewBtn').textContent = '▶ Preview Track';
+    } else {
+      bg.volume = state.musicVolume;
+      bg.play().catch(() => toast('Music loading... tap again'));
+      state.musicPreviewOn = true;
+      $('toggleMusicPreviewBtn').textContent = '⏸ Pause Track';
+    }
+  };
+  $('musicVol').oninput = (e) => {
+    state.musicVolume = Number(e.target.value);
+    $('bgMusicAudio').volume = state.musicVolume;
+  };
+  $('toggleMusicListBtn').onclick = () => $('musicList').classList.toggle('open');
+  $('copyCreditBtn').onclick = copyCredit;
+  $('copyCreditExportBtn').onclick = copyCredit;
+
+  $('renderMp4Btn').onclick = async () => {
+    if (!state.project) return;
+    stopFullPlayback();
+    const btn = $('renderMp4Btn');
+    btn.disabled = true;
+    $('renderResult').style.display = 'none';
+    setStatus('renderStatus', '🎬 Rendering real H.264 MP4 video with Ken Burns motion, color grade, captions, neural voiceover & ducked music... (usually 15–45 seconds)');
+    try {
+      const res = await fetch('/api/render', {
+        method: 'POST', headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({
+          format: state.project.format,
+          gradeId: state.project.gradeId,
+          musicFilename: state.project.music?.filename || '',
+          musicVolume: state.musicVolume,
+          scenes: state.project.scenes,
+        })
+      });
+      const data = await res.json();
+      if (data.error) throw new Error(data.error);
+      setStatus('renderStatus', `✅ Done! Real MP4 rendered (${data.duration}s · ${data.sizeMb} MB). Watch & download below.`);
+      $('renderedVideo').src = data.videoUrl;
+      $('dlMp4Link').href = data.downloadUrl;
+      $('dlSrtLink').href = data.srtUrl;
+      $('renderResult').style.display = 'block';
+      toast('Real MP4 video ready!');
+    } catch (e) {
+      setStatus('renderStatus', '❌ ' + (e.message || 'Render failed'), true);
+    } finally {
+      btn.disabled = false;
+    }
+  };
+
+  // Swap modal
+  $('closeSwapBtn').onclick = () => $('swapModal').classList.remove('open');
+  $('runStockSearchBtn').onclick = runStockSearch;
+  $('stockSearchInput').onkeydown = (e) => { if (e.key === 'Enter') runStockSearch(); };
+
+  // Keys modal
+  $('openKeysBtn').onclick = () => {
+    $('pexelsKeyInput').value = state.pexelsKey;
+    $('geminiKeyInput').value = state.geminiKey;
+    $('keysModal').classList.add('open');
+  };
+  $('closeKeysBtn').onclick = () => $('keysModal').classList.remove('open');
+  $('saveKeysBtn').onclick = () => {
+    state.pexelsKey = $('pexelsKeyInput').value.trim();
+    state.geminiKey = $('geminiKeyInput').value.trim();
+    localStorage.setItem('cc_pexels_key', state.pexelsKey);
+    localStorage.setItem('cc_gemini_key', state.geminiKey);
+    $('keysModal').classList.remove('open');
+    toast('Keys saved locally!');
+  };
+
+  // Android modal
+  $('openAndroidBtn').onclick = () => $('androidModal').classList.add('open');
+  $('closeAndroidBtn').onclick = () => $('androidModal').classList.remove('open');
+
+  loadConfig().catch(() => toast('Backend starting...'));
+})();
+</script>
+</body>
+</html>
