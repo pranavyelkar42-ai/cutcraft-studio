@@ -1,5 +1,5 @@
 # Runtime caches, downloaded media, and rendered outputs
-data/
+/data/
 __pycache__/
 *.pyc
 *.pyo
