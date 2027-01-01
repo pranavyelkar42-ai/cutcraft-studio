@@ -8,6 +8,9 @@ on:
       - ".github/workflows/build-android.yml"
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build-apk:
     runs-on: ubuntu-latest
@@ -39,8 +42,20 @@ jobs:
       - name: Build Debug APK
         run: gradle assembleDebug --no-daemon
 
-      - name: Upload CutCraft APK
+      - name: Rename APK for easy install
+        run: cp app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/debug/CutCraftStudio-v2.0.0.apk
+
+      - name: Upload CutCraft APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: CutCraftStudio-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: android/app/build/outputs/apk/debug/CutCraftStudio-v2.0.0.apk
+
+      - name: Publish Direct Download Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v2.0.0
+          name: "CutCraft Studio v2.0.0 (Android APK)"
+          body: "Tap **CutCraftStudio-v2.0.0.apk** below on your Android phone to download and install directly (no zip, no Termux needed)."
+          files: android/app/build/outputs/apk/debug/CutCraftStudio-v2.0.0.apk
+          make_latest: "true"

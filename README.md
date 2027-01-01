@@ -3,10 +3,10 @@
 Free, simple, **3-step AI Video Studio** for **Android** and **Desktop** — built with real HD documentary visuals, real royalty-free music (`incompetech.com` — 1,443 tracks), smooth Ken Burns motion, color grading, fade transitions, centered captions, and real H.264/AAC `.mp4` export for **$0**.
 
 ## Option 1 — Native Android App APK (Phase 2 · Recommended!)
-No laptop, no Termux, no Play Store fee:
-1. Open the **Actions** tab of this repo on GitHub.
-2. Click the latest green **`Build Android APK`** run.
-3. Download **`CutCraftStudio-debug-apk`**, unzip, and tap the `.apk` to install on your Android phone!
+No laptop, no Termux, no zip, no Play Store fee:
+1. Open **[Releases → Latest](https://github.com/pranavyelkar42-ai/cutcraft-studio/releases/latest)**.
+2. Tap **`CutCraftStudio-v2.0.0.apk`** to download directly onto your Android phone.
+3. Tap the downloaded APK, allow *"Install unknown apps"* if asked, and open **CutCraft Studio**!
 
 ### What's inside Phase 2 (`android/` — Kotlin + Jetpack Compose + Media3)
 - **1. Create:** Pick **Reel / Short (`9:16`)**, **YouTube (`16:9`)**, or **Documentary (`16:9`)**, enter a topic (or paste a script), choose a music vibe, and build in 1 tap.
